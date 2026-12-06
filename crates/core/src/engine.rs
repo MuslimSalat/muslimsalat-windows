@@ -40,6 +40,13 @@ impl State {
         self.armed_from.map_or(now, |a| a.max(oldest))
     }
 
+    /// After times were fetched again: what the new times put in the past is not a missed prayer.
+    /// Anything still within the two minutes is left to be called.
+    pub fn settle(&mut self, alerts: &[Alert], now: DateTime<Utc>) {
+        let limit = now - Duration::seconds(LATE_LIMIT_SECONDS);
+        self.fired.extend(alerts.iter().filter(|a| a.at < limit).map(|a| a.id.clone()));
+    }
+
     /// `alerts` is the schedule from [`State::horizon`] on.
     pub fn tick(&mut self, alerts: &[Alert], now: DateTime<Utc>) -> Vec<Action> {
         let armed = *self.armed_from.get_or_insert(now);
@@ -63,6 +70,12 @@ impl State {
         self.fired.retain(|id| id.get(..10).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).is_some_and(|d| d >= old));
         actions
     }
+}
+
+/// True when the clock moved in a way a running second hand cannot: the PC slept, or the clock
+/// was changed. Sound left over from before is then stopped, and everything is checked again.
+pub fn jumped(last: DateTime<Utc>, now: DateTime<Utc>) -> bool {
+    (now - last).num_seconds().abs() > 30
 }
 
 /// The notice for a missed prayer.

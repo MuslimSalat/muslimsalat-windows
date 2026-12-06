@@ -119,3 +119,21 @@ fn what_was_dealt_with_is_forgotten_after_a_few_days() {
     }
     assert!(!state.fired.is_empty() && state.fired.len() <= 30, "{}", state.fired.len());
 }
+
+#[test]
+fn new_times_from_the_server_report_nothing_as_missed() {
+    let (c, s) = (cache(LONDON_DEC), Settings::default());
+    let mut state = armed(&c, 11, 0);
+    let now = at(&c, 2026, 12, 6, 13, 38);
+    let all = schedule::between(&c, &s, state.horizon(now), now);
+    state.settle(&all, now);
+    assert_eq!(told(&state.tick(&all, now)), ["due asr"], "a call still within two minutes is kept");
+}
+
+#[test]
+fn a_jump_of_the_clock_is_noticed() {
+    let t = utc(2026, 12, 6, 12, 0);
+    assert!(!ms_core::engine::jumped(t, t + Duration::seconds(2)));
+    assert!(ms_core::engine::jumped(t, t + Duration::minutes(3)));
+    assert!(ms_core::engine::jumped(t, t - Duration::hours(1)));
+}
