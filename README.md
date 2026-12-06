@@ -10,9 +10,19 @@ Checked on a Mac: 47 core tests pass; the Windows layer (`crates/platform`) type
 missed prayers without sound after a late start, and its flyout, settings, welcome and pill pages loaded
 and reached the app with no page errors logged.
 
-Not done: the whole app has not been type-checked or built for Windows; the screens have not been looked
-at (`tools/preview/render.py` is written but not yet run); package icons are not generated
-(`tools/make_msix_assets.py`); the MSIX script has never run; English only (no language setting yet).
+Screens, as the app's real pages draw them in a browser from saved API answers (`python3 tools/preview/render.py`
+writes them to `docs/screens/`; this is layout only, not a Windows test): [flyout](docs/screens/flyout.png),
+[states](docs/screens/states.png), [updates](docs/screens/updates.png),
+[Qibla and pill](docs/screens/qibla-and-pill.png), settings ([1](docs/screens/settings-1.png),
+[2](docs/screens/settings-2.png)), [first run](docs/screens/first-run.png). The flyout and settings
+sheets were looked at and match the approved boards; states, updates and first run were rendered with no
+overflow reported but not looked at.
+
+Known: in the Qibla preview one dial layer drew as a broken-image box over the dial (the files are valid);
+to check in the real window.
+
+Not done: the whole app has not been type-checked or built for Windows (the disk on the build Mac was
+nearly full); the MSIX script has never run; English only (no language setting yet).
 
 - Building and testing, including what to check on a real PC: [docs/BUILDING.md](docs/BUILDING.md)
 
