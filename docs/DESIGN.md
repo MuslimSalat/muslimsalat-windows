@@ -42,6 +42,17 @@ Plan if confirmed: a pure Rust core crate (parsing, time zones, schedule, resume
 de-duplication) with unit tests; a thin Windows layer (toasts, location, notification mode, power and clock
 events, startup task); web views destroyed when hidden; adhan played from Rust.
 
+## Local mosque matching (SPEC §2, the top requirement)
+
+- Send no `method` and no `asr` unless the user picked one in settings. Never store the server's
+  `prayer_method_id` and send it back.
+- Both settings default to "Automatic: my local mosque". The flyout, first-run summary and settings show
+  "Times: <prayer_method_name>".
+- Automatic location: send `lat,lng` rounded to 4 decimals; fetch again after a move of more than about
+  5 km (a new city comes with that fetch). Check on launch, resume, network change and periodically.
+- Checked 6 Dec 2026 with the Windows key: Manchester by name and by `lat,lng` both answer Manchester
+  Central Mosque. That mosque's own Asr is the Hanafi one (2:04 PM); `asr=shafi` changes it to 1:36 PM.
+
 ## Updates (SPEC §7)
 
 - Check `/api/apps.json` (no key, `If-None-Match`) at launch, after resume and daily; failure does nothing.

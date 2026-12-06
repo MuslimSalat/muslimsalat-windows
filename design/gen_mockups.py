@@ -242,10 +242,10 @@ def toggles(c, items):
     return row("".join(f'<button type="button" style="flex:1 1 0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;border:1px solid {c["goldline"] if on else c["line"]};background:{c["soft"] if on else c["card"]};color:{c["ink"]};font-size:11.5px">{svg(I[i], 16, c["goldtext"])}{n}</button>' for i, n, on in items), 8)
 
 
-def flyout(theme, body, place="London, United Kingdom", method="Regent’s Park Mosque · automatic", radius=8, h=None):
+def flyout(theme, body, place="London, United Kingdom", method="Times: Regent’s Park Mosque (London Central Mosque)", radius=8, h=None):
     c = DARK if theme == "dark" else LIGHT
     iconbtn = lambda i, n: f'<button type="button" aria-label="{n}" style="width:32px;height:32px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center">{svg(I[i], 17, c["muted"])}</button>'
-    header = row(col(row(t(place, 14, c["ink"], 700) + svg(I["chev"], 14, c["muted"]), 4) + t(method, 11.5, c["muted"]), 0) + row(iconbtn("pin", "Keep open") + iconbtn("gear", "Settings"), 0), 8, "justify-content:space-between")
+    header = col(row(row(t(place, 14, c["ink"], 700) + svg(I["chev"], 14, c["muted"]), 4) + row(iconbtn("pin", "Keep open") + iconbtn("gear", "Settings"), 0), 8, "justify-content:space-between") + t(method, 11.5, c["muted"]), 0)
     hs = f"height:{h}px;" if h else ""
     return f'<div style="width:360px;{hs}box-sizing:border-box;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;background:{c["bg"]};border:1px solid {c["line"]};border-radius:{radius}px;box-shadow:0 18px 44px rgba(0,0,0,.28)">{header}{body}</div>'
 
@@ -353,7 +353,7 @@ first = (
         + btn("Use my location", c, True) + t("Windows will ask for permission.", 11.5, c["muted"])
         + row(t("or search for a city", 12, c["muted"]), 0, "justify-content:center")
         + row(svg(I["search"], 16, c["muted"]) + t("London", 13.5, c["ink"]), 8, f'padding:10px 12px;border:1px solid {c["goldline"]};border-radius:10px;background:{c["card"]}')
-        + choice(c, "London, United Kingdom", "Regent’s Park Mosque method", True)
+        + choice(c, "London, United Kingdom", "Times: Regent’s Park Mosque", True)
         + '<div style="flex:1"></div>' + row(btn("Back", c) + btn("Next", c, True, True), 8) + dots(1), W, 520, pad=20),
     win("Alerts", h2("How should it call you?", c, 19)
         + choice(c, "Adhan", "The full call at each prayer", True) + choice(c, "Chime", "A short ring") + choice(c, "Silent notification", "Message only")
@@ -361,8 +361,8 @@ first = (
         + row(btn("▶ Preview", c) + t("Notifications: on", 12, c["ok"], 600), 10)
         + '<div style="flex:1"></div>' + row(btn("Back", c) + btn("Done", c, True, True), 8) + dots(2), W, 520, pad=20),
     win("Ready", h2("All set", c)
-        + col(row(t("Method", 12.5, c["muted"]) + row(t("Automatic", 12.5, c["ink"], 600) + t("Change", 12.5, c["goldtext"], 700), 8), 8, "justify-content:space-between")
-              + row(t("Asr", 12.5, c["muted"]) + row(t("Standard", 12.5, c["ink"], 600) + t("Change", 12.5, c["goldtext"], 700), 8), 8, "justify-content:space-between")
+        + col(t("Times: Regent’s Park Mosque (London Central Mosque)", 12, c["ink"], 700) + row(t("Method", 12.5, c["muted"]) + row(t("My local mosque", 12.5, c["ink"], 600) + t("Change", 12.5, c["goldtext"], 700), 8), 8, "justify-content:space-between")
+              + row(t("Asr", 12.5, c["muted"]) + row(t("As my mosque", 12.5, c["ink"], 600) + t("Change", 12.5, c["goldtext"], 700), 8), 8, "justify-content:space-between")
               + row(t("Start with Windows", 12.5, c["ink"]) + switch(c, True), 8, "justify-content:space-between"), 10, f'padding:12px;border:1px solid {c["line"]};border-radius:16px;background:{c["card"]}')
         + col(t("Keep it in sight", 13.5, c["ink"], 700) + t("Click ^ by the clock and drag this icon onto the taskbar.", 12, c["muted"])
               + row(svg(I["up"], 16, c["ink"]) + t("→", 16, c["muted"]) + tray("45", "light", 24), 12, "justify-content:center;padding:8px") + btn("Open taskbar settings", c), 6, f'padding:12px;border:1px solid {c["goldline"]};border-radius:16px;background:{c["soft"]}')
@@ -394,15 +394,16 @@ def settings_window(active, title, body, h):
     return win("MuslimSalat settings", row(nav + col(h2(title, c, 20) + body, 8, "flex:1;min-width:0"), 16, "align-items:stretch;flex:1"), 590, h, pad=14)
 
 
-loc = (setting("Automatic", "Windows location. Follows you when you travel.", switch(c, False))
+loc = (setting("Automatic", "Windows location. Move about 5 km or into another city and you get that place’s mosque.", switch(c, False))
        + row(svg(I["search"], 16, c["muted"]) + t("Search a city and press Enter", 13, c["muted"]), 8, f'padding:10px 12px;border:1px solid {c["line"]};border-radius:10px;background:{c["card"]}')
        + t("Saved places", 12, c["muted"], 700)
-       + choice(c, "London, United Kingdom", "51.51, −0.13 · Europe/London", True) + choice(c, "Dubai, United Arab Emirates", "Asia/Dubai · times shown in Dubai time") + choice(c, "Springfield, MO, USA", "America/Chicago"))
-method = (choice(c, "Automatic for my country", "Recommended · now: Regent’s Park Mosque (London Central Mosque)", True)
+       + choice(c, "London, United Kingdom", "Times: Regent’s Park Mosque (London Central Mosque)", True) + choice(c, "Dubai, United Arab Emirates", "Times: IACAD Dubai · shown in Dubai time") + choice(c, "Springfield, MO, USA", "Times: ISNA (15°) · America/Chicago"))
+method = (choice(c, "Automatic: my local mosque", "Recommended · Times: Regent’s Park Mosque (London Central Mosque)", True)
           + row(svg(I["search"], 16, c["muted"]) + t("Filter methods", 13, c["muted"]), 8, f'padding:8px 12px;border:1px solid {c["line"]};border-radius:10px;background:{c["card"]}')
           + choice(c, "ADAMS Center, Sterling VA (FCNA 15°)", "Verified · Fajr 15.2° · Isha 15°") + choice(c, "All Ceylon Jamiyyathul Ulama", "Verified · Fajr 20.1° · Isha 18.8°") + choice(c, "Birmingham Central Mosque", "Verified · Fajr 12.6° · Isha 14.5°")
-          + t("Full list from /api/methods.json, cached.", 11.5, c["muted"]))
-asr = (choice(c, "Standard", "Shafi’i, Maliki, Hanbali · today 1:37 PM", True) + choice(c, "Hanafi", "Today 2:08 PM"))
+          + t("Choosing one replaces your local mosque’s timetable. Automatic is always at the top.", 11.5, c["goldtext"], 700))
+asr = (choice(c, "Automatic: as my local mosque", "Today 1:37 PM", True) + choice(c, "Standard", "Shafi’i, Maliki, Hanbali · replaces the mosque’s Asr") + choice(c, "Hanafi", "Today 2:08 PM · replaces the mosque’s Asr")
+       + t("Times: Regent’s Park Mosque (London Central Mosque)", 11.5, c["muted"]))
 alert_rows = "".join(row(t(n, 13, c["ink"], 600, "width:70px") + seg(["Adhan", "Chime", "Silent", "Off"], m), 10, "justify-content:space-between") for n, m in (("Fajr", "Adhan"), ("Sunrise", "Off"), ("Dhuhr", "Adhan"), ("Asr", "Adhan"), ("Maghrib", "Adhan"), ("Isha", "Chime")))
 alert_rows = alert_rows.replace(">Adhan</button>", ">Adhan</button>")
 sunrise_fix = row(t("Sunrise", 13, c["ink"], 600, "width:70px") + seg(["Silent", "Off"], "Off"), 10, "justify-content:space-between")
@@ -427,13 +428,13 @@ gen = (setting("Start with Windows", "You can also turn it off in Task Manager",
        + setting("Version 1.0.0", "Up to date · checked today. Updates come from the Microsoft Store.", btn("Check now", c))
        + setting("About and privacy", "No account, no ads. Your place is sent to muslimsalat.com only to fetch times.", t("Open ›", 12.5, c["goldtext"], 700)))
 
-grid = "".join((settings_window("Location", "Location", loc, 500), settings_window("Calculation method", "Calculation method", method, 500),
+grid = "".join((settings_window("Location", "Location", loc, 560), settings_window("Calculation method", "Calculation method", method, 560),
                 settings_window("Asr", "Asr", asr, 600), settings_window("Alerts", "Alerts", alerts, 600),
                 settings_window("Ramadan", "Ramadan", ram, 500), settings_window("Display", "Display", disp, 500),
                 settings_window("General", "General", gen, 500)))
 note = col(label("One window, seven sections", "Same set and order as every MuslimSalat app. Opens from the gear or the tray menu; changes apply at once, no Save button.")
            + t("The window follows System / Light / Dark. Closing it leaves the app running in the tray.", 13, "#1F1D18"), 12, "width:590px;padding:24px 0")
-page("Settings.dc.html", "Settings window, all sections", 1280, 2380,
+page("Settings.dc.html", "Settings window, all sections", 1280, 2440,
      head("5 · Settings window", "Shown here once per section.")
      + f'<div style="display:grid;grid-template-columns:repeat(2,590px);gap:20px">{grid}{note}</div>')
 
@@ -457,7 +458,7 @@ def results(title, field, body, h=300):
 
 
 search_col = col(
-    results("Found: confirm it", "springfield", choice(c, "Springfield, MO, USA", "ISNA method · America/Chicago", True)
+    results("Found: confirm it", "springfield", choice(c, "Springfield, MO, USA", "Times: ISNA / Fiqh Council of North America (15°)", True)
             + t("Not this one? Add the state or country: “springfield il”.", 12, c["muted"]) + row(btn("Use this place", c, True) + btn("Save to list", c), 8), 310)
     + results("Not found", "zzzzqqq", col(row(svg(I["warn"], 18, "#9A4A14") + t("We could not find that place.", 13.5, c["ink"], 700), 8) + t("Try another spelling, or add the country.", 12.5, c["muted"]), 6), 170)
     + results("Location permission refused", "Search for your city", col(t("Windows location is off for this app. Searching works just as well.", 12.5, c["ink"]) + row(btn("Open Windows location settings", c), 0), 8), 225), 20)
@@ -514,6 +515,7 @@ features = ul(["Tray icon: countdown, or icon only; tooltip; optional countdown 
                "Location from Windows (with permission) or city search; saved places",
                "First run in three steps; settings window; light, dark or system; 12/24 h; start with Windows",
                "Backup notifications if the app is quit (to be proven on Windows)",
+               "Your local mosque’s timetable by default, named on the flyout and in settings; method or Asr replace it only if you pick one",
                "New method or timetable on the server reaches the app silently; new app versions are offered from the Microsoft Store",
                "English first; other languages reuse the website’s strings where they fit"])
 
@@ -546,7 +548,7 @@ decide = ul(["Approve the design, or tell me what to change",
              "Is the identifier com.muslimsalat.app, and which Partner Center account and app name?",
              "Do you have a Fajr adhan recording?"])
 
-page("Plan.dc.html", "Features, stack and decisions", 1280, 1420,
+page("Plan.dc.html", "Features, stack and decisions", 1280, 1480,
      head("8 · Features, stack and what I need from you", "Nothing is built yet. App code starts after your approval.")
      + f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">'
      + card("Features", features) + card("Decisions for you", decide, "border-color:#B8860B;background:#FBF3DE")
@@ -597,8 +599,8 @@ page("Updates.dc.html", "Updates and notices", 1600, 1100,
 
 
 boards = [("Main.dc.html", 0, 0, 1280, 960, "1 Tray"), ("Flyout.dc.html", 1360, 0, 1280, 1260, "2 Flyout"), ("Toasts.dc.html", 2720, 0, 1280, 960, "3 Notifications"),
-          ("FirstRun.dc.html", 0, 1400, 1280, 720, "4 First run"), ("Settings.dc.html", 1360, 1400, 1280, 2380, "5 Settings"), ("QiblaSearch.dc.html", 2720, 1400, 1280, 1060, "6 Qibla and search"),
-          ("States.dc.html", 0, 3900, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 3900, 1280, 1420, "8 Features and stack"), ("Updates.dc.html", 0, 4780, 1600, 1100, "9 Updates")]
+          ("FirstRun.dc.html", 0, 1400, 1280, 720, "4 First run"), ("Settings.dc.html", 1360, 1400, 1280, 2440, "5 Settings"), ("QiblaSearch.dc.html", 2720, 1400, 1280, 1060, "6 Qibla and search"),
+          ("States.dc.html", 0, 3960, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 3960, 1280, 1480, "8 Features and stack"), ("Updates.dc.html", 0, 4840, 1600, 1100, "9 Updates")]
 json.dump({"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-06T00:00:00Z"}, "title": "MuslimSalat for Windows — design",
            "launch": {"view": "canvas"}, "pages": [], "boards": {b[0]: {"x": b[1], "y": b[2], "w": b[3], "h": b[4], "title": b[5]} for b in boards},
            "order": [b[0] for b in boards], "notes": {}, "designSystems": []}, open(os.path.join(OUT, "canvas.json"), "w"), indent=1)
