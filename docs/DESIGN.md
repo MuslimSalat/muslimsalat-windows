@@ -1,6 +1,6 @@
 # Windows app: design, stack and open questions
 
-Mockups: https://claude.ai/artifact/2aytXK7J3S4YM12vvP4LsH (proposed, not yet approved).
+Mockups: https://claude.ai/artifact/2aytXK7J3S4YM12vvP4LsH. Approved 6 Dec 2026; the record is in `../README.md`.
 
 ## Surfaces
 
@@ -28,7 +28,7 @@ Mockups: https://claude.ai/artifact/2aytXK7J3S4YM12vvP4LsH (proposed, not yet ap
   documented reads (introduced in build 23504). Behaviour on Windows 10 and older Windows 11 is untested.
   `SHQueryUserNotificationState` covers full screen and presentation, not Do not disturb.
 
-## Stack (proposed: Tauri 2, not yet confirmed)
+## Stack: Tauri 2 (approved)
 
 | | Tauri 2 (Rust core, web UI) | WinUI 3 / .NET |
 |---|---|---|
@@ -38,7 +38,7 @@ Mockups: https://claude.ai/artifact/2aytXK7J3S4YM12vvP4LsH (proposed, not yet ap
 | MSIX | Not a Tauri output: add a manifest and pack on Windows; the Store signs it | Standard output |
 | Linux later | Yes | No |
 
-Plan if confirmed: a pure Rust core crate (parsing, time zones, schedule, resume catch-up, Ramadan,
+Plan: a pure Rust core crate (parsing, time zones, schedule, resume catch-up, Ramadan,
 de-duplication) with unit tests; a thin Windows layer (toasts, location, notification mode, power and clock
 events, startup task); web views destroyed when hidden; adhan played from Rust.
 
@@ -98,10 +98,4 @@ GitHub Actions is ruled out (user, 6 Dec 2026). Nothing is pushed anywhere.
 
 ## Open questions for the user
 
-1. Which Windows PC or VM is available (Windows 11? Windows 10?)
-2. Design approval, and Tauri 2
-3. Tray default: countdown number (proposed) or icon only
-4. Imsak equal to Fajr: one alert?
-5. `com.muslimsalat.app`, Partner Center account and reserved app name
-6. A Fajr adhan recording
-7. Two additions to the spec's settings: "Countdown pill" (Display) and "Keep notifications if I quit" (General)
+See the decisions table in `../README.md`.
