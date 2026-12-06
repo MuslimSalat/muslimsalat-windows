@@ -138,7 +138,7 @@ fn events(cache: &Cache, s: &Settings, now: DateTime<Utc>) -> Vec<Event> {
     out
 }
 
-fn banner(cache: Option<&Cache>, memory: &Memory, live: &Live, status: Status, now: DateTime<Utc>) -> Option<Banner> {
+fn banner(s: &Settings, cache: Option<&Cache>, memory: &Memory, live: &Live, status: Status, now: DateTime<Utc>) -> Option<Banner> {
     if live.playing.is_some() {
         return None;
     }
@@ -151,6 +151,11 @@ fn banner(cache: Option<&Cache>, memory: &Memory, live: &Live, status: Status, n
         return of("error", "No times saved for today".into(), "Connect to the internet once. Alerts are paused until then.".into(), String::new(), None);
     }
     if let (Some(trouble), Some(c)) = (live.trouble, cache) {
+        // The newly chosen place has not arrived yet: say whose times these still are.
+        if s.query().is_some_and(|q| q.place != c.query.place) {
+            let body = format!("The new place could not be fetched. These times and alerts are still for {}.", c.place.short_label());
+            return of(if trouble == Trouble::Offline { "offline" } else { "error" }, "Still the old place".into(), body, String::new(), None);
+        }
         let saved = c.fetched_at.format("%-d %B").to_string();
         let until = c.last_day().filter(|d| *d >= c.today(now)).map(|d| format!(" Alerts still work until {}.", d.format("%-d %B"))).unwrap_or_default();
         return match trouble {
@@ -186,7 +191,7 @@ pub fn build(s: &Settings, cache: Option<&Cache>, memory: &Memory, live: &Live, 
         ramadan: None,
         next: None,
         rows: Vec::new(),
-        banner: banner(cache, memory, live, status, now),
+        banner: banner(s, cache, memory, live, status, now),
         playing: live.playing.clone(),
         paused: live.paused,
         qibla: cache.map(|c| c.place.qibla),

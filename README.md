@@ -3,7 +3,18 @@
 A tray app for Windows 10 and 11: adhan on time, countdown, today's times, Qibla, Ramadan mode.
 It follows the shared spec in `../SPEC.md`.
 
-**Status (6 Dec 2026): design approved; being built. Nothing has run on Windows yet.**
+**Status (6 Dec 2026): design approved; first build written. Nothing has run on Windows yet.**
+
+Checked on a Mac: 47 core tests pass; the Windows layer (`crates/platform`) type-checks for
+`x86_64-pc-windows-msvc`; the debug app fetched live London times, called Fajr on time (muted), reported
+missed prayers without sound after a late start, and its flyout, settings, welcome and pill pages loaded
+and reached the app with no page errors logged.
+
+Not done: the whole app has not been type-checked or built for Windows; the screens have not been looked
+at (`tools/preview/render.py` is written but not yet run); package icons are not generated
+(`tools/make_msix_assets.py`); the MSIX script has never run; English only (no language setting yet).
+
+- Building and testing, including what to check on a real PC: [docs/BUILDING.md](docs/BUILDING.md)
 
 - Design notes: [docs/DESIGN.md](docs/DESIGN.md)
 - Mockup source: `design/gen_mockups.py` writes the canvas files; `design/render_boards.py` renders them to PNG.

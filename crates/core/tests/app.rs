@@ -178,6 +178,9 @@ fn without_times_or_a_network_it_says_so() {
     let c = cache(LONDON_DEC);
     let saved = view::build(&s, Some(&c), &Memory::default(), &live, false, utc(2026, 12, 7, 12, 0));
     assert_eq!(saved.banner.unwrap().body, "Using times saved on 6 December. Alerts still work until 31 December.");
+    let moved = Settings { place: Some(Place { query: "dubai".into(), label: "Dubai".into() }), ..s.clone() };
+    let old = view::build(&moved, Some(&c), &Memory::default(), &live, false, utc(2026, 12, 7, 12, 0));
+    assert!(old.banner.unwrap().body.ends_with("still for London."));
 }
 
 #[test]

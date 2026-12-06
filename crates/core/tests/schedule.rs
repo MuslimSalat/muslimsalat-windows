@@ -197,3 +197,11 @@ fn do_not_disturb_holds_sound_unless_allowed() {
     let paused = engine::delivery(&asr, &through, false, true);
     assert_eq!((paused.sound, paused.urgent), (None, false));
 }
+
+#[test]
+fn reads_the_list_of_methods() {
+    let list = api::parse_methods(METHODS).unwrap();
+    assert!(list.len() > 20);
+    assert!(list.iter().all(|m| !m.id.is_empty() && !m.name.is_empty()));
+    assert!(list[0].settings.iter().any(|s| s.label == "Fajr"));
+}

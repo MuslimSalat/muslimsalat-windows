@@ -1,0 +1,15 @@
+html, body { height: 100%; overflow: hidden; }
+#app { height: 100%; display: flex; flex-direction: column; padding: 24px 28px 18px; gap: 12px; }
+.body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+h1 { font-size: 27px; line-height: 1.2; }
+.logo { width: 124px; height: 124px; border-radius: 28px; align-self: center; margin: 8px 0 12px; }
+.lead { font-size: 15px; color: var(--muted); margin: 0; }
+.footer { display: flex; gap: 10px; }
+.footer .btn { padding: 11px 22px; }
+.footer .btn.primary { flex: 1; }
+.dots { display: flex; justify-content: center; gap: 8px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
+.dots i.on { width: 18px; background: var(--gold); }
+.keep { text-align: center; align-items: center; }
+.keep .sample { font-weight: 700; font-size: 19px; border-bottom: 3px solid var(--gold); line-height: 1.1; }
+.facts { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 14px; align-items: center; }

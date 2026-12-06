@@ -11,7 +11,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// One switch for everything about supporting the project (SPEC §8).
 pub const SUPPORT_ENABLED: bool = true;
 pub const DONATE_URL: &str = "https://docs.globalquran.com/donate/";
-pub const PRIVACY_URL: &str = "https://muslimsalat.com/privacy";
 pub const SITE_URL: &str = "https://muslimsalat.com/";
 
 /// Later than this after its time, an alert is not sounded: it is only reported (task rule).

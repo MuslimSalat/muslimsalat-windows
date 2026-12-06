@@ -1,0 +1,6 @@
+html, body { height: 100%; overflow: hidden; }
+#app { height: 100%; position: relative; display: flex; align-items: center; gap: 10px; padding: 0 12px 2px 14px; font-weight: 700; font-size: 13px; background: var(--card); }
+#app .what { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .count { color: var(--goldtext); font-family: Fraunces, Georgia, serif; font-size: 16px; font-variant-numeric: tabular-nums lining-nums; }
+#app .bar { position: absolute; left: 14px; right: 14px; bottom: 4px; height: 3px; }
+#app .btn { padding: 4px 14px; font-size: 12px; border-radius: 16px; }

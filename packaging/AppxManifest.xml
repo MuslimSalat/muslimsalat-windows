@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The values in braces are filled in by build-msix.ps1. Name, Publisher and the publisher's
+     display name come from Partner Center (Product identity) and must match it exactly. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="{IDENTITY_NAME}" Publisher="{PUBLISHER}" Version="{VERSION}.0" ProcessorArchitecture="{ARCH}" />
+  <Properties>
+    <DisplayName>MuslimSalat</DisplayName>
+    <PublisherDisplayName>{PUBLISHER_DISPLAY_NAME}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Prayer times, the adhan and the Qibla from the notification area.</Description>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="MuslimSalat" Executable="MuslimSalat.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="MuslimSalat" Description="Prayer times, the adhan and the Qibla."
+                          BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="MuslimSalat" />
+      </uap:VisualElements>
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="MuslimSalat.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="MuslimSalatStartup" Enabled="false" DisplayName="MuslimSalat" />
+        </desktop:Extension>
+        <!-- Clicking a notification that Windows showed while the app was quit opens the app. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="muslimsalat">
+            <uap:DisplayName>MuslimSalat</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="location" />
+  </Capabilities>
+</Package>

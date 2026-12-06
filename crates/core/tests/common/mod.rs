@@ -11,6 +11,7 @@ pub const LONDON_FEB: &str = include_str!("../fixtures/london-2027-02.json");
 pub const DUBAI_FEB: &str = include_str!("../fixtures/dubai-2027-02.json");
 pub const OSLO_JUN: &str = include_str!("../fixtures/oslo-2027-06.json");
 pub const REYKJAVIK_JUN: &str = include_str!("../fixtures/reykjavik-2027-06.json");
+pub const METHODS: &str = include_str!("../fixtures/methods.json");
 pub const NOT_FOUND: &str = include_str!("../fixtures/not-found.json");
 pub const APPS_NOT_DEPLOYED: &str = include_str!("../fixtures/apps-not-deployed.json");
 
