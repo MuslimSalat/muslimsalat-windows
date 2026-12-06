@@ -46,6 +46,8 @@ I = {
     "wifi": '<path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0"/><path d="M12 19.5v.1"/>',
     "check": '<path d="M5 12l5 5 9-10"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
+    "down": '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
 }
 
 
@@ -422,7 +424,7 @@ disp = (setting("Time format", "", seg(["12 h", "24 h"], "12 h")) + setting("The
 gen = (setting("Start with Windows", "You can also turn it off in Task Manager", switch(c, True))
        + setting("Keep notifications if I quit", "Windows shows them without the full adhan", switch(c, True))
        + setting("Language", "39 languages from the website", select("System (English)", 150))
-       + setting("Updates", "From the Microsoft Store", t("1.0.0", 12.5, c["muted"]))
+       + setting("Version 1.0.0", "Up to date · checked today. Updates come from the Microsoft Store.", btn("Check now", c))
        + setting("About and privacy", "No account, no ads. Your place is sent to muslimsalat.com only to fetch times.", t("Open ›", 12.5, c["goldtext"], 700)))
 
 grid = "".join((settings_window("Location", "Location", loc, 500), settings_window("Calculation method", "Calculation method", method, 500),
@@ -512,6 +514,7 @@ features = ul(["Tray icon: countdown, or icon only; tooltip; optional countdown 
                "Location from Windows (with permission) or city search; saved places",
                "First run in three steps; settings window; light, dark or system; 12/24 h; start with Windows",
                "Backup notifications if the app is quit (to be proven on Windows)",
+               "New method or timetable on the server reaches the app silently; new app versions are offered from the Microsoft Store",
                "English first; other languages reuse the website’s strings where they fit"])
 
 stack = table(["", "Tauri 2 (Rust + web UI) — recommended", "WinUI 3 / .NET"],
@@ -525,8 +528,8 @@ stack = table(["", "Tauri 2 (Rust + web UI) — recommended", "WinUI 3 / .NET"],
                ("Look", "Drawn to match Windows 11; not native controls.", "Native Fluent controls.")], "150px minmax(0,1fr) minmax(0,1fr)")
 
 testing = ul(["<b>On this Mac:</b> unit tests (times and zones, scheduling, resume catch-up, Ramadan, Iftar de-duplication), UI screenshots in a browser",
-              "<b>Windows CI (GitHub Actions):</b> real build, tests, MSIX; needs a GitHub repository, which I will only push with your OK",
-              "<b>A real Windows PC or VM:</b> tray at several scales, toasts and Stop, audio, sleep/resume, Do not disturb, location, MSIX install. CI runners cannot prove these",
+              "<b>Cross-build from this Mac:</b> compiling the Windows program here should be possible; not yet tried",
+              "<b>A real Windows PC or VM (required):</b> tray at several scales, toasts and Stop, audio, sleep/resume, Do not disturb, location, MSIX packaging, install and Store update. No GitHub Actions, as you asked",
               "This Mac has 15 GB free: too little for a Windows VM unless space is freed or an external drive is used"])
 
 limits = ul(["A tray icon cannot show text: two characters at most, hence hours/minutes icon plus tooltip and pill",
@@ -536,22 +539,66 @@ limits = ul(["A tray icon cannot show text: two characters at most, hence hours/
              "PCs have no vibration; most have no compass"])
 
 decide = ul(["Approve the design, or tell me what to change",
-             "Which Windows machine, VM or CI can I use? (Windows 11? Windows 10?)",
+             "Which Windows PC or VM can I use? (Windows 11? Windows 10?)",
              "OK to use Tauri 2?",
              "Tray default: countdown number (proposed) or icon only",
              "Imsak: API gives Imsak = Fajr in many countries; proposed: one row and alert there (a note for the shared spec)",
              "Is the identifier com.muslimsalat.app, and which Partner Center account and app name?",
              "Do you have a Fajr adhan recording?"])
 
-page("Plan.dc.html", "Features, stack and decisions", 1280, 1360,
+page("Plan.dc.html", "Features, stack and decisions", 1280, 1420,
      head("8 · Features, stack and what I need from you", "Nothing is built yet. App code starts after your approval.")
      + f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">'
      + card("Features", features) + card("Decisions for you", decide, "border-color:#B8860B;background:#FBF3DE")
      + card("Stack", stack, "grid-column:1 / -1") + card("How it gets tested", testing) + card("Honest limits", limits) + "</div>")
 
+# ---------------------------------------------------------------- updates
+def close_btn(cc):
+    return f'<button type="button" aria-label="Dismiss" style="width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent">{svg(I["close"], 13, cc["muted"])}</button>'
+
+
+def notebar(cc, icon, title, body, actions="", tone="gold", dismiss=True):
+    bg, line = {"gold": (cc["soft"], cc["goldline"]), "plain": (cc["card"], cc["line"]), "strong": (cc["soft"], cc["gold"])}[tone]
+    top = row(svg(I[icon], 18, cc["goldtext"]) + col(t(title, 13, cc["ink"], 700) + t(body, 12, cc["muted"]), 1, "flex:1") + (close_btn(cc) if dismiss else ""), 10, "align-items:flex-start")
+    return f'<div style="display:flex;flex-direction:column;gap:8px;padding:10px 10px 10px 12px;border-radius:12px;background:{bg};border:{2 if tone == "strong" else 1}px solid {line}">{top}{actions}</div>'
+
+
+def today(theme, bar):
+    cc = DARK if theme == "dark" else LIGHT
+    rows_ = prow(cc, "Dhuhr", "11:57 AM", "now") + prow(cc, "Asr", "1:37 PM", "next") + prow(cc, "Maghrib", "3:55 PM") + prow(cc, "Isha", "5:33 PM", "", "chime")
+    return flyout(theme, bar + hero(cc, "Next prayer", "Asr", "1:37 PM", "1:12:04", 28, "Sunday 6 December · 26 Jumada al-Akhirah 1448") + col(rows_, 2))
+
+
+available = today("light", notebar(LIGHT, "down", "Update available · 1.1.0", "Example message from the server.", row(btn("Update", LIGHT, True), 8, "padding-left:28px")))
+please = today("light", notebar(LIGHT, "warn", "Please update", "This version has a problem that is fixed in a newer one. Your times and alerts keep working.", btn("Update now", LIGHT, True), "strong", False))
+notice = today("dark", notebar(DARK, "info", "Notice", "Example notice text sent by MuslimSalat.", row(t("Learn more ›", 12.5, DARK["goldtext"], 700), 0, "padding-left:28px"), "plain"))
+progress = (f'<div style="padding-left:28px;display:flex;flex-direction:column;gap:4px"><div style="height:4px;border-radius:2px;background:{LIGHT["line"]}"><div style="width:40%;height:4px;border-radius:2px;background:{LIGHT["gold"]}"></div></div>' + t("40% · the app restarts itself", 11.5, LIGHT["muted"]) + "</div>")
+installing = today("light", notebar(LIGHT, "down", "Installing update", "From the Microsoft Store. Windows asks you to confirm first.", progress, "gold", False))
+
+versions = col(
+    label("Settings › General")
+    + row(col(t("Version 1.0.0", 13.5, LIGHT["ink"], 600) + t("Up to date · checked today", 11.5, LIGHT["muted"]), 1, "flex:1") + btn("Check now", LIGHT), 12, f'padding:9px 14px;background:#fff;border:1px solid {LIGHT["line"]};border-radius:12px')
+    + row(col(t("Version 1.0.0", 13.5, LIGHT["ink"], 600) + t("1.1.0 is available", 11.5, LIGHT["goldtext"]), 1, "flex:1") + btn("Update", LIGHT, True), 12, f'padding:9px 14px;background:#fff;border:1px solid {LIGHT["goldline"]};border-radius:12px'), 10, "width:420px")
+
+rules = col(label("How it behaves") + ul([
+    "Checked at launch, after sleep and once a day. If the check fails, nothing happens",
+    "<b>New data</b> (a method or timetable changed): no screen at all. The app refetches and reschedules; old times stay until the new ones arrive",
+    "<b>Update available:</b> a row in the flyout only, no pop-up; once dismissed, not shown again for that version",
+    "<b>Please update:</b> stays on every launch; never blocks times or alerts",
+    "<b>Notice:</b> shown once",
+    "One banner at a time: please update, then offline or error, then notice, then update. None while the adhan plays",
+    "Installing never starts during an adhan or just before a prayer. If installing here fails, the button opens the Store page"]), 8, "width:900px")
+
+page("Updates.dc.html", "Updates and notices", 1600, 1100,
+     head("9 · Updates and notices", "The Microsoft Store does the updating; the app only asks. No self-updater in the Store build. Banner texts marked as examples come from the server.")
+     + row(col(label("Update available", "Dismissible, once per version.") + available, 10) + col(label("Please update", "Below the minimum version. No close button.") + please, 10)
+           + col(label("Notice", "Once per notice.") + notice, 10) + col(label("Installing", "After pressing Update.") + installing, 10), 26, "align-items:flex-start")
+     + row(versions + rules, 60, "align-items:flex-start"))
+
+
 boards = [("Main.dc.html", 0, 0, 1280, 960, "1 Tray"), ("Flyout.dc.html", 1360, 0, 1280, 1260, "2 Flyout"), ("Toasts.dc.html", 2720, 0, 1280, 960, "3 Notifications"),
           ("FirstRun.dc.html", 0, 1400, 1280, 720, "4 First run"), ("Settings.dc.html", 1360, 1400, 1280, 2380, "5 Settings"), ("QiblaSearch.dc.html", 2720, 1400, 1280, 1060, "6 Qibla and search"),
-          ("States.dc.html", 0, 3900, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 3900, 1280, 1360, "8 Features and stack")]
+          ("States.dc.html", 0, 3900, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 3900, 1280, 1420, "8 Features and stack"), ("Updates.dc.html", 0, 4780, 1600, 1100, "9 Updates")]
 json.dump({"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-06T00:00:00Z"}, "title": "MuslimSalat for Windows — design",
            "launch": {"view": "canvas"}, "pages": [], "boards": {b[0]: {"x": b[1], "y": b[2], "w": b[3], "h": b[4], "title": b[5]} for b in boards},
            "order": [b[0] for b in boards], "notes": {}, "designSystems": []}, open(os.path.join(OUT, "canvas.json"), "w"), indent=1)
