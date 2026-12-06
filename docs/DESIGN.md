@@ -53,11 +53,11 @@ events, startup task); web views destroyed when hidden; adhan played from Rust.
 - Checked 6 Dec 2026 with the Windows key: Manchester by name and by `lat,lng` both answer Manchester
   Central Mosque. That mosque's own Asr is the Hanafi one (2:04 PM); `asr=shafi` changes it to 1:36 PM.
 
-## Donate (SPEC §8)
+## Support MuslimSalat (SPEC §8)
 
 A "Donate" button in Settings › General › About only, never on the flyout or in notifications. It opens the
 donate page named in SPEC §8 in the default browser; the URL is not shown. No amounts or payment form in
-the app. Behind one `DONATE_ENABLED` flag.
+the app. Behind one `SUPPORT_ENABLED` flag.
 
 ## When the design is approved (SPEC §6)
 
