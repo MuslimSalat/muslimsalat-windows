@@ -5,8 +5,9 @@ It follows the shared spec in `../SPEC.md`.
 
 **Status (6 Dec 2026): design approved; first build written. Nothing has run on Windows yet.**
 
-Checked on a Mac: 47 core tests pass; the Windows layer (`crates/platform`) type-checks for
-`x86_64-pc-windows-msvc`; the debug app fetched live London times, called Fajr on time (muted), reported
+Checked on a Mac: 47 core tests pass; the whole app (`cargo check -p muslimsalat --target
+x86_64-pc-windows-msvc`, with a stand-in `llvm-rc` because a Mac has no Windows resource compiler) type-checks
+for Windows with no errors or warnings; the debug app fetched live London times, called Fajr on time (muted), reported
 missed prayers without sound after a late start, and its flyout, settings, welcome and pill pages loaded
 and reached the app with no page errors logged.
 
@@ -15,14 +16,12 @@ writes them to `docs/screens/`; this is layout only, not a Windows test): [flyou
 [states](docs/screens/states.png), [updates](docs/screens/updates.png),
 [Qibla and pill](docs/screens/qibla-and-pill.png), settings ([1](docs/screens/settings-1.png),
 [2](docs/screens/settings-2.png)), [first run](docs/screens/first-run.png). The flyout and settings
-sheets were looked at and match the approved boards; states, updates and first run were rendered with no
-overflow reported but not looked at.
+sheets match the approved boards; the states, updates, first-run and Qibla sheets were looked at too and
+the preview reports no broken images (an earlier broken-image box on the Qibla dial was a screenshot timing
+artefact).
 
-Known: in the Qibla preview one dial layer drew as a broken-image box over the dial (the files are valid);
-to check in the real window.
-
-Not done: the whole app has not been type-checked or built for Windows (the disk on the build Mac was
-nearly full); the MSIX script has never run; English only (no language setting yet).
+Not done: the app has never been linked or run on Windows (no Windows PC or VM yet); the MSIX script has never
+run; English only (no language setting yet).
 
 - Building and testing, including what to check on a real PC: [docs/BUILDING.md](docs/BUILDING.md)
 

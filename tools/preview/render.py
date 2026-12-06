@@ -97,9 +97,9 @@ def main():
         base = f"http://127.0.0.1:{server.server_address[1]}"
 
         def chrome(*args):
-            return subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+            return subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-default-browser-check", "--disable-features=WebAppInstall,PreinstalledWebAppInstall", "--hide-scrollbars", "--no-first-run",
                                    f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=1", "--virtual-time-budget=6000",
-                                   "--enable-logging=stderr", "--v=0", *args], capture_output=True, text=True, timeout=120)
+                                   "--enable-logging=stderr", "--v=0", *args], capture_output=True, text=True, timeout=int(os.environ.get("CHROME_TIMEOUT", "120")))
 
         wanted = os.environ.get("SHEETS", "").split(",") if os.environ.get("SHEETS") else list(SHEETS)
         for name in wanted:

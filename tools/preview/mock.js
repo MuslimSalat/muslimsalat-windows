@@ -29,6 +29,7 @@
   addEventListener('load', () => setTimeout(() => {
     const app = document.getElementById('app');
     const wide = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className || e.tagName);
-    parent.postMessage({ name: query.get('id'), height: Math.ceil(app.getBoundingClientRect().height), wide: wide.slice(0, 5) }, '*');
+    const broken = [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src'));
+    parent.postMessage({ name: query.get('id'), height: Math.ceil(app.getBoundingClientRect().height), wide: wide.slice(0, 5), broken }, '*');
   }, 900));
 })();
