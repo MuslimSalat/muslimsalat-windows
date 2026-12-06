@@ -11,6 +11,11 @@ for Windows with no errors or warnings; the debug app fetched live London times,
 missed prayers without sound after a late start, and its flyout, settings, welcome and pill pages loaded
 and reached the app with no page errors logged.
 
+Fajr adhan (6 Dec 2026): Fajr plays its own recording, `assets/audio/adhan-fajr.mp3` (a copy of
+`apps/shared/audio/adhan-fajr.mp3`, 4 min 3 s); every other prayer keeps `adhan.mp3`. The choice is
+`Clip::for_prayer` in `src-tauri/src/audio.rs`, with a test; suhoor, Imsak and the takbir clips are unchanged.
+Provenance and permission are in `apps/shared/audio/README.md` and are kept out of the app and the Store listing.
+
 Screens, as the app's real pages draw them in a browser from saved API answers (`python3 tools/preview/render.py`
 writes them to `docs/screens/`; this is layout only, not a Windows test): [flyout](docs/screens/flyout.png),
 [states](docs/screens/states.png), [updates](docs/screens/updates.png),

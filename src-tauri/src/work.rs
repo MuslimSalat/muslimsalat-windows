@@ -2,14 +2,14 @@
 //! location and look for updates.
 
 use crate::app::{Inner, Shared, Sounding, device_tz};
-use crate::audio::{ADHAN_SECONDS, Clip};
+use crate::audio::Clip;
 use crate::net::Failure;
 use crate::{tray, windows};
 use chrono::{DateTime, Duration, NaiveTime, Utc};
 use ms_core::cache;
 use ms_core::engine::{self, Action, Sound};
 use ms_core::geo;
-use ms_core::model::{Prayer, instant};
+use ms_core::model::instant;
 use ms_core::schedule::{self, Alert, Kind};
 use ms_core::settings::{Mode, Place, Settings};
 use ms_core::view::{Playing, Trouble};
@@ -91,7 +91,10 @@ fn perform(s: &State, action: Action, now: DateTime<Utc>) {
             s.log(&format!("{} due, {} s after its time, sound {:?}", alert.id, (now - alert.at).num_seconds(), how.sound));
             match how.sound {
                 Some(Sound::Adhan) => {
-                    let clip = if alert.kind == Kind::Prayer(Prayer::Fajr) { Clip::Fajr } else { Clip::Adhan };
+                    let clip = match alert.kind {
+                        Kind::Prayer(p) => Clip::for_prayer(p),
+                        _ => Clip::Adhan,
+                    };
                     let id = s.player.play(clip, inner.settings.volume);
                     inner.preview = None;
                     inner.adhan = Some(Sounding {
@@ -102,7 +105,7 @@ fn perform(s: &State, action: Action, now: DateTime<Utc>) {
                             time: schedule::time_text(alert.local, h24),
                             place: place.clone(),
                             started_ms: now.timestamp_millis(),
-                            seconds: ADHAN_SECONDS,
+                            seconds: clip.seconds(),
                         },
                     });
                 }

@@ -8,7 +8,7 @@
 | `crates/platform` | What is asked of Windows: notifications, quiet hours, location, compass, start-up, Store. Stand-ins elsewhere. |
 | `src-tauri` | The app: tray, windows, audio, network, the one-second clock loop. |
 | `ui` | The pages (flyout, settings, first run, countdown pill). Plain HTML, CSS and JavaScript; no npm. |
-| `assets/audio` | The adhan (the website's recording with its leading silence trimmed), a ≤ 30 s takbir clip, a chime made by `tools/make_chime.py`. |
+| `assets/audio` | The adhan (the website's recording with its leading silence trimmed), the Fajr adhan (`adhan-fajr.mp3`, Fajr only), a ≤ 30 s takbir clip, a chime made by `tools/make_chime.py`. |
 | `packaging` | MSIX manifest, icons, build script, Store listing and privacy drafts. |
 | `tools/preview` | Screenshots of the real pages in a browser, fed by the core's views of saved API answers. |
 
@@ -53,7 +53,7 @@ Nothing below can be proven on another system.
 1. First run: welcome window, location permission asked, Windows location used; refusal leads to search.
 2. Tray icon: legible at 100 %, 150 % and 200 % scaling, on a dark and a light taskbar; tooltip; menu.
 3. Flyout: sits by the tray on each taskbar position; closes on a click elsewhere; Esc; pin.
-4. At a prayer time: notification with **Stop adhan**, the whole adhan plays; Stop, Esc and closing the
+4. At a prayer time: notification with **Stop adhan**, the whole adhan plays (Fajr plays the Fajr recording, with "as-salatu khayrun min an-nawm"); Stop, Esc and closing the
    notification each stop it.
 5. Sleep over a prayer time and wake more than two minutes later: a "was at" notification, no sound.
    Wake within two minutes: the adhan plays.

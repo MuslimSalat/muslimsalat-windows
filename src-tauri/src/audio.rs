@@ -7,18 +7,43 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 const ADHAN: &[u8] = include_bytes!("../../assets/audio/adhan.mp3");
-/// The slot for a Fajr recording with "as-salatu khayrun min an-nawm": until one is supplied,
-/// the single recording plays.
-const FAJR: &[u8] = ADHAN;
+/// The Fajr recording, with "as-salatu khayrun min an-nawm": Fajr only (copy of apps/shared/audio).
+const FAJR: &[u8] = include_bytes!("../../assets/audio/adhan-fajr.mp3");
 const CHIME: &[u8] = include_bytes!("../../assets/audio/chime.wav");
 /// Length of the adhan recording.
 pub const ADHAN_SECONDS: u32 = 203;
+/// Length of the Fajr recording.
+pub const FAJR_SECONDS: u32 = 243;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Clip {
     Adhan,
     Fajr,
     Chime,
+}
+
+impl Clip {
+    fn bytes(self) -> &'static [u8] {
+        match self {
+            Clip::Adhan => ADHAN,
+            Clip::Fajr => FAJR,
+            Clip::Chime => CHIME,
+        }
+    }
+
+    /// The call for a prayer: Fajr has its own recording, every other prayer the standard one.
+    pub fn for_prayer(prayer: ms_core::model::Prayer) -> Clip {
+        if prayer == ms_core::model::Prayer::Fajr { Clip::Fajr } else { Clip::Adhan }
+    }
+
+    /// How long the recording runs.
+    pub fn seconds(self) -> u32 {
+        match self {
+            Clip::Adhan => ADHAN_SECONDS,
+            Clip::Fajr => FAJR_SECONDS,
+            Clip::Chime => 3,
+        }
+    }
 }
 
 enum Command {
@@ -41,11 +66,7 @@ struct Playing {
 }
 
 fn open(clip: Clip, volume: f32, id: u64) -> Result<Playing, String> {
-    let (bytes, seconds) = match clip {
-        Clip::Adhan => (ADHAN, ADHAN_SECONDS),
-        Clip::Fajr => (FAJR, ADHAN_SECONDS),
-        Clip::Chime => (CHIME, 3),
-    };
+    let (bytes, seconds) = (clip.bytes(), clip.seconds());
     let mut stream = OutputStreamBuilder::open_default_stream().map_err(|e| e.to_string())?;
     stream.log_on_drop(false);
     let sink = Sink::connect_new(stream.mixer());
@@ -109,5 +130,31 @@ impl Player {
 
     pub fn stop(&self) {
         let _ = self.commands.send(Command::Stop);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ms_core::model::Prayer;
+
+    #[test]
+    fn fajr_alone_has_its_own_recording() {
+        assert_eq!(Clip::for_prayer(Prayer::Fajr), Clip::Fajr);
+        for p in [Prayer::Dhuhr, Prayer::Asr, Prayer::Maghrib, Prayer::Isha] {
+            assert_eq!(Clip::for_prayer(p), Clip::Adhan, "{p:?}");
+        }
+        assert_ne!(Clip::Fajr.bytes(), Clip::Adhan.bytes());
+    }
+
+    #[test]
+    fn recordings_decode_and_match_their_stated_length() {
+        for clip in [Clip::Adhan, Clip::Fajr] {
+            let decoder = Decoder::new(Cursor::new(clip.bytes())).expect("decodes");
+            let seconds = rodio::Source::total_duration(&decoder).map(|d| d.as_secs_f32());
+            if let Some(s) = seconds {
+                assert!((s - clip.seconds() as f32).abs() < 3.0, "{clip:?} is {s} s, stated {}", clip.seconds());
+            }
+        }
     }
 }
