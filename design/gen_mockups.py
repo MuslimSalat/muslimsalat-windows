@@ -426,15 +426,17 @@ gen = (setting("Start with Windows", "You can also turn it off in Task Manager",
        + setting("Keep notifications if I quit", "Windows shows them without the full adhan", switch(c, True))
        + setting("Language", "39 languages from the website", select("System (English)", 150))
        + setting("Version 1.0.0", "Up to date · checked today. Updates come from the Microsoft Store.", btn("Check now", c))
-       + setting("About and privacy", "No account, no ads. Your place is sent to muslimsalat.com only to fetch times.", t("Open ›", 12.5, c["goldtext"], 700)))
+       + t("About", 12, c["muted"], 700)
+       + setting("About and privacy", "No account, no ads. Your place is sent to muslimsalat.com only to fetch times.", t("Open ›", 12.5, c["goldtext"], 700))
+       + setting("Support MuslimSalat", "Opens in your browser", btn("Donate", c, True)))
 
 grid = "".join((settings_window("Location", "Location", loc, 560), settings_window("Calculation method", "Calculation method", method, 560),
                 settings_window("Asr", "Asr", asr, 600), settings_window("Alerts", "Alerts", alerts, 600),
                 settings_window("Ramadan", "Ramadan", ram, 500), settings_window("Display", "Display", disp, 500),
-                settings_window("General", "General", gen, 500)))
+                settings_window("General", "General", gen, 580)))
 note = col(label("One window, seven sections", "Same set and order as every MuslimSalat app. Opens from the gear or the tray menu; changes apply at once, no Save button.")
            + t("The window follows System / Light / Dark. Closing it leaves the app running in the tray.", 13, "#1F1D18"), 12, "width:590px;padding:24px 0")
-page("Settings.dc.html", "Settings window, all sections", 1280, 2440,
+page("Settings.dc.html", "Settings window, all sections", 1280, 2520,
      head("5 · Settings window", "Shown here once per section.")
      + f'<div style="display:grid;grid-template-columns:repeat(2,590px);gap:20px">{grid}{note}</div>')
 
@@ -517,6 +519,7 @@ features = ul(["Tray icon: countdown, or icon only; tooltip; optional countdown 
                "Backup notifications if the app is quit (to be proven on Windows)",
                "Your local mosque’s timetable by default, named on the flyout and in settings; method or Asr replace it only if you pick one",
                "New method or timetable on the server reaches the app silently; new app versions are offered from the Microsoft Store",
+               "Donate button in Settings › About only: opens the donate page in the browser; no payment in the app",
                "English first; other languages reuse the website’s strings where they fit"])
 
 stack = table(["", "Tauri 2 (Rust + web UI) — recommended", "WinUI 3 / .NET"],
@@ -599,8 +602,8 @@ page("Updates.dc.html", "Updates and notices", 1600, 1100,
 
 
 boards = [("Main.dc.html", 0, 0, 1280, 960, "1 Tray"), ("Flyout.dc.html", 1360, 0, 1280, 1260, "2 Flyout"), ("Toasts.dc.html", 2720, 0, 1280, 960, "3 Notifications"),
-          ("FirstRun.dc.html", 0, 1400, 1280, 720, "4 First run"), ("Settings.dc.html", 1360, 1400, 1280, 2440, "5 Settings"), ("QiblaSearch.dc.html", 2720, 1400, 1280, 1060, "6 Qibla and search"),
-          ("States.dc.html", 0, 3960, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 3960, 1280, 1480, "8 Features and stack"), ("Updates.dc.html", 0, 4840, 1600, 1100, "9 Updates")]
+          ("FirstRun.dc.html", 0, 1400, 1280, 720, "4 First run"), ("Settings.dc.html", 1360, 1400, 1280, 2520, "5 Settings"), ("QiblaSearch.dc.html", 2720, 1400, 1280, 1060, "6 Qibla and search"),
+          ("States.dc.html", 0, 4040, 1600, 760, "7 Offline and errors"), ("Plan.dc.html", 1680, 4040, 1280, 1480, "8 Features and stack"), ("Updates.dc.html", 0, 4920, 1600, 1100, "9 Updates")]
 json.dump({"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-06T00:00:00Z"}, "title": "MuslimSalat for Windows — design",
            "launch": {"view": "canvas"}, "pages": [], "boards": {b[0]: {"x": b[1], "y": b[2], "w": b[3], "h": b[4], "title": b[5]} for b in boards},
            "order": [b[0] for b in boards], "notes": {}, "designSystems": []}, open(os.path.join(OUT, "canvas.json"), "w"), indent=1)

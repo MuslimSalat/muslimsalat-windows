@@ -53,6 +53,18 @@ events, startup task); web views destroyed when hidden; adhan played from Rust.
 - Checked 6 Dec 2026 with the Windows key: Manchester by name and by `lat,lng` both answer Manchester
   Central Mosque. That mosque's own Asr is the Hanafi one (2:04 PM); `asr=shafi` changes it to 1:36 PM.
 
+## Donate (SPEC §8)
+
+A "Donate" button in Settings › General › About only, never on the flyout or in notifications. It opens the
+donate page named in SPEC §8 in the default browser; the URL is not shown. No amounts or payment form in
+the app. Behind one `DONATE_ENABLED` flag.
+
+## When the design is approved (SPEC §6)
+
+Write "## Approved design" in `README.md`: date, artifact link, feature list as approved, every decision with
+the user's answer, and one rendered and checked PNG per board in `docs/design/`. A later re-approval gets
+its own dated entry; earlier ones stay.
+
 ## Updates (SPEC §7)
 
 - Check `/api/apps.json` (no key, `If-None-Match`) at launch, after resume and daily; failure does nothing.
